@@ -264,17 +264,21 @@
       "required": ["symbol", "n", "brier_decomposition", "karma"],
       "properties": {
         "symbol": {
-          "type": "string"
+          "type": "string",
+          "description": "Ticker symbol (e.g. BTC, ETH, SOL)."
         },
         "n": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Number of resolved signals for this symbol."
         },
         "brier_decomposition": {
-          "$ref": "#/$defs/brier_decomposition"
+          "$ref": "#/$defs/brier_decomposition",
+          "description": "Brier decomposition for this symbol's signals."
         },
         "karma": {
-          "$ref": "#/$defs/karma_summary"
+          "$ref": "#/$defs/karma_summary",
+          "description": "Karma accounting for this symbol's signals."
         }
       },
       "additionalProperties": true
@@ -296,7 +300,8 @@
               "description": "Producer being evaluated."
             },
             "generated_at": {
-              "$ref": "#/$defs/iso_timestamp"
+              "$ref": "#/$defs/iso_timestamp",
+              "description": "Timestamp when this report was generated."
             },
             "protocol_version": {
               "$ref": "#/$defs/semver",
@@ -308,9 +313,10 @@
             },
             "date_range": {
               "type": "object",
+              "description": "Date range of signals included in this report.",
               "properties": {
-                "start": { "type": "string" },
-                "end": { "type": "string" }
+                "start": { "type": "string", "description": "Earliest signal date (YYYY-MM-DD)." },
+                "end": { "type": "string", "description": "Latest signal date (YYYY-MM-DD)." }
               }
             },
             "price_source": {
@@ -327,15 +333,18 @@
           "properties": {
             "total_signals": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Total number of signals in the input."
             },
             "total_resolved": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Number of signals successfully resolved against price data."
             },
             "total_unresolved": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Number of signals that could not be resolved (missing price data or invalid timestamps)."
             },
             "resolution_rate": {
               "type": "number",
@@ -368,12 +377,14 @@
             "cw_accuracy": {
               "type": "number",
               "minimum": 0.0,
-              "maximum": 1.0
+              "maximum": 1.0,
+              "description": "Confidence-weighted accuracy: sum(conf_i * outcome_i) / sum(conf_i)."
             },
             "binary_accuracy": {
               "type": "number",
               "minimum": 0.0,
-              "maximum": 1.0
+              "maximum": 1.0,
+              "description": "Unweighted binary accuracy: correct / total."
             },
             "delta": {
               "type": "number",
@@ -389,18 +400,22 @@
             "composite_score": {
               "type": "number",
               "minimum": 0.0,
-              "maximum": 1.0
+              "maximum": 1.0,
+              "description": "Weighted linear composite of all reputation components. See reputation_formula.json."
             },
             "grade": {
               "type": "string",
-              "enum": ["A", "B", "C", "D", "F"]
+              "enum": ["A", "B", "C", "D", "F"],
+              "description": "Letter grade derived from composite_score. A>=0.80, B>=0.65, C>=0.50, D>=0.35, F<0.35."
             },
             "components": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": true,
+              "description": "Per-component scores, weights, inputs, and formulas. Keys are component names."
             },
             "formula_version": {
-              "$ref": "#/$defs/semver"
+              "$ref": "#/$defs/semver",
+              "description": "Version of the reputation formula used (see reputation_formula.json)."
             }
           },
           "additionalProperties": false
@@ -415,13 +430,14 @@
           "items": {
             "type": "object",
             "properties": {
-              "id": { "type": "string" },
-              "description": { "type": "string" },
+              "id": { "type": "string", "description": "Machine-readable limitation identifier (e.g. SMALL_SAMPLE, RESOLUTION_GAP)." },
+              "description": { "type": "string", "description": "Human-readable explanation of the limitation." },
               "bias_direction": {
                 "type": "string",
-                "enum": ["OVERSTATED", "UNDERSTATED", "INDETERMINATE", "NONE"]
+                "enum": ["OVERSTATED", "UNDERSTATED", "INDETERMINATE", "NONE"],
+                "description": "Direction in which this limitation biases the reported metrics."
               },
-              "bias_magnitude": { "type": "string" }
+              "bias_magnitude": { "type": "string", "description": "Qualitative or quantitative estimate of bias magnitude." }
             }
           }
         },
