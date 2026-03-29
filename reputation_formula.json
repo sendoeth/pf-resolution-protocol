@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postfiat.org/schemas/reputation-formula/v1.0.0",
+  "title": "Post Fiat Producer Reputation Formula",
+  "description": "Canonical Producer Reputation Score definition for the Post Fiat network. Defines the 7-component weighted composite that maps resolution metrics (from resolution_protocol.json) into a single 0-1 score and letter grade. Any scoring system can compute this from a resolution report without producer-specific context.",
+
+  "$defs": {
+
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+
+    "component_definition": {
+      "type": "object",
+      "description": "Definition of a single reputation score component.",
+      "required": ["name", "weight", "formula", "input_field", "interpretation", "range"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Component name."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Weight in composite score. All weights must sum to 1.0."
+        },
+        "formula": {
+          "type": "string",
+          "description": "Mathematical formula for computing the component score from resolution inputs."
+        },
+        "input_field": {
+          "type": "string",
+          "description": "JSON path in resolution_report to the input value for this component."
+        },
+        "interpretation": {
+          "type": "string",
+          "description": "What the score means and what values are good/bad."
+        },
+        "range": {
+          "type": "object",
+          "properties": {
+            "min_score": { "type": "number" },
+            "max_score": { "type": "number" },
+            "min_input_for_max": {
+              "description": "Input value that yields max score."
+            },
+            "max_input_for_min": {
+              "description": "Input value that yields min score."
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "grade_threshold": {
+      "type": "object",
+      "required": ["grade", "min_score"],
+      "properties": {
+        "grade": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "F"]
+        },
+        "min_score": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Minimum composite score for this grade."
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "reputation_formula": {
+      "type": "object",
+      "title": "Reputation Formula Specification",
+      "description": "Complete specification of the Producer Reputation Score computation. Consumers can implement this from scratch using only this spec and a resolution_report as input.",
+      "required": ["formula_version", "method", "components", "grade_thresholds", "composite_formula"],
+      "properties": {
+        "formula_version": {
+          "$ref": "#/$defs/semver",
+          "description": "Version of this reputation formula. Current: 2.0.0 (7-component)."
+        },
+        "method": {
+          "type": "string",
+          "const": "weighted_linear_composite",
+          "description": "Aggregation method. Current version uses a weighted linear combination of component scores."
+        },
+        "resolution_protocol_version": {
+          "$ref": "#/$defs/semver",
+          "description": "Compatible resolution protocol version."
+        },
+        "signal_schema_version": {
+          "$ref": "#/$defs/semver",
+          "description": "Compatible signal schema version."
+        },
+        "composite_formula": {
+          "type": "string",
+          "description": "The composite score formula as a human-readable expression.",
+          "const": "composite = sum(component_k.score * component_k.weight for k in components)"
+        },
+        "components": {
+          "type": "array",
+          "description": "Ordered list of reputation components. Weights must sum to 1.0.",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/component_definition"
+          }
+        },
+        "grade_thresholds": {
+          "type": "array",
+          "description": "Grade assignment thresholds, ordered from highest to lowest.",
+          "items": {
+            "$ref": "#/$defs/grade_threshold"
+          }
+        },
+        "design_notes": {
+          "type": "object",
+          "description": "Rationale for weight choices and formula design.",
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "$ref": "#/$defs/reputation_formula",
+
+  "default": {
+    "formula_version": "2.0.0",
+    "method": "weighted_linear_composite",
+    "resolution_protocol_version": "1.0.0",
+    "signal_schema_version": "1.0.0",
+    "composite_formula": "composite = sum(component_k.score * component_k.weight for k in components)",
+    "components": [
+      {
+        "name": "calibration_quality",
+        "weight": 0.20,
+        "formula": "max(0, 1 - reliability * 4)",
+        "input_field": "overall.reliability",
+        "interpretation": "Measures how well confidence maps to observed frequency. Perfect calibration (reliability=0) yields 1.0. Reliability > 0.25 yields 0.0. A producer whose 60% confidence signals resolve correctly 60% of the time scores high here.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0,
+          "min_input_for_max": 0.0,
+          "max_input_for_min": 0.25
+        }
+      },
+      {
+        "name": "binary_accuracy",
+        "weight": 0.15,
+        "formula": "max(0, min(1, (accuracy_point - 0.50) / 0.20))",
+        "input_field": "overall.accuracy.point",
+        "interpretation": "Linear scale from 50% (coin flip = 0.0) to 70%+ (strong edge = 1.0). Unweighted hit rate. Does not distinguish confident-wrong from tentative-wrong.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0,
+          "min_input_for_max": 0.70,
+          "max_input_for_min": 0.50
+        }
+      },
+      {
+        "name": "confidence_weighted_accuracy",
+        "weight": 0.20,
+        "formula": "max(0, min(1, (cw_accuracy - 0.50) / 0.20))",
+        "input_field": "confidence_weighted_accuracy.cw_accuracy",
+        "interpretation": "Same linear scale as binary_accuracy but weighted by confidence. Rewards producers whose high-confidence signals are more accurate. This is the key improvement over v1 which only had binary accuracy.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0,
+          "min_input_for_max": 0.70,
+          "max_input_for_min": 0.50
+        }
+      },
+      {
+        "name": "abstention_discipline",
+        "weight": 0.10,
+        "formula": "no_trade_count / total_signals",
+        "input_field": "signal_summary.total_resolved (with action=WITHHOLD count)",
+        "interpretation": "Fraction of signals marked WITHHOLD during adverse conditions. Rewards producers who abstain when they should. 0 = never withholds (reckless), 1.0 = always withholds (useless). Optimal is somewhere in between — the score rewards ANY withholding as discipline.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0,
+          "min_input_for_max": "all signals WITHHOLD",
+          "max_input_for_min": "no signals WITHHOLD"
+        }
+      },
+      {
+        "name": "confidence_sharpness",
+        "weight": 0.10,
+        "formula": "max(0, min(1, sharpness / 0.05))",
+        "input_field": "overall.sharpness",
+        "interpretation": "Variance of forecast probabilities. Rewards producers who differentiate their confidence levels rather than emitting the same number every time. Sharpness=0 (uniform confidence) = 0.0. Sharpness >= 0.05 = 1.0.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0,
+          "min_input_for_max": 0.05,
+          "max_input_for_min": 0.0
+        }
+      },
+      {
+        "name": "karma_validation",
+        "weight": 0.10,
+        "formula": "IF predicted > 0 AND realized > 0: min(realized/predicted, predicted/realized) * 0.8 + 0.2; ELIF realized > 0: 0.5; ELSE: max(0, 0.3 - abs(realized) * 2)",
+        "input_field": "karma.predicted_karma, karma.realized_karma",
+        "interpretation": "Agreement between predicted and realized karma. If calibration is good, predicted ~= realized and ratio approaches 1.0. Rewards predictable performance. Penalizes both overperformance surprises (lucky) and underperformance (unlucky or miscalibrated).",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0
+        }
+      },
+      {
+        "name": "calibration_monotonicity",
+        "weight": 0.15,
+        "formula": "1.0 IF accuracy increases with confidence bracket; 0.0 OTHERWISE",
+        "input_field": "confidence_weighted_accuracy (bracket analysis)",
+        "interpretation": "Binary check: do higher-confidence signals have higher accuracy? This is the most basic calibration sanity check. A producer whose 80% confidence signals are LESS accurate than 50% confidence signals fails this entirely. Pass/fail with no partial credit — the property either holds or it doesnt.",
+        "range": {
+          "min_score": 0.0,
+          "max_score": 1.0
+        }
+      }
+    ],
+    "grade_thresholds": [
+      {
+        "grade": "A",
+        "min_score": 0.80,
+        "description": "Exceptional producer. Strong calibration, consistent accuracy above 65%, meaningful confidence differentiation."
+      },
+      {
+        "grade": "B",
+        "min_score": 0.65,
+        "description": "Good producer. Reliable calibration, accuracy above 55%, some confidence differentiation."
+      },
+      {
+        "grade": "C",
+        "min_score": 0.50,
+        "description": "Average producer. Adequate calibration, accuracy near 50% baseline, limited differentiation."
+      },
+      {
+        "grade": "D",
+        "min_score": 0.35,
+        "description": "Below average. Calibration issues, accuracy below baseline on some dimensions."
+      },
+      {
+        "grade": "F",
+        "min_score": 0.0,
+        "description": "Poor producer. Significant calibration failures, accuracy below coin flip, or negative karma."
+      }
+    ],
+    "design_notes": {
+      "weight_rationale": "Calibration (0.20) and CW accuracy (0.20) are the highest-weighted because they capture the core producer value proposition: calibrated, accurate signals. Binary accuracy (0.15) is lower than CW accuracy because it doesnt distinguish confident-wrong from tentative-wrong. Monotonicity (0.15) is a hard constraint on calibration quality. Abstention (0.10), sharpness (0.10), and karma (0.10) are supporting diagnostics.",
+      "v1_to_v2_changes": "v1 had 5 components (cal 0.25, acc 0.30, abs 0.15, sharp 0.15, karma 0.15). v2 splits accuracy into binary (0.15) and confidence-weighted (0.20), adds monotonicity (0.15), and rebalances weights. The key improvement is that v2 rewards producers whose high-confidence signals are genuinely better, not just producers with high hit rates at uniform confidence.",
+      "grade_sticky_c": "The C grade (0.50-0.65) is intentionally wide and sticky. Most producers with accuracy near 50% and decent calibration will land here. Getting to B requires either 55%+ accuracy or exceptional calibration. This is by design: C means the system works but the edge is thin."
+    }
+  }
+}

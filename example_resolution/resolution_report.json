@@ -1,0 +1,474 @@
+{
+  "meta": {
+    "producer_id": "pfs-signals",
+    "generated_at": "2026-03-29T13:19:26.081521+00:00",
+    "protocol_version": "1.0.0",
+    "signal_schema_version": "1.0.0",
+    "date_range": {
+      "start": "2026-03-19",
+      "end": "2026-03-20"
+    },
+    "price_source": "csv_input"
+  },
+  "signal_summary": {
+    "total_signals": 12,
+    "total_resolved": 12,
+    "total_unresolved": 0,
+    "resolution_rate": 1.0
+  },
+  "overall": {
+    "brier_score": 0.251017,
+    "reliability": 0.034646,
+    "resolution": 0.023148,
+    "uncertainty": 0.25,
+    "n": 12,
+    "base_rate": 0.5,
+    "accuracy": {
+      "point": 0.5,
+      "lower": 0.285519,
+      "upper": 0.714481,
+      "n": 12
+    },
+    "calibration_slope": {
+      "slope": 1.1292,
+      "intercept": -0.1343,
+      "r_squared": 0.0113,
+      "p_value": 1.0
+    },
+    "sharpness": 0.002214,
+    "check_sum": 0.261498
+  },
+  "per_symbol": {
+    "BTC": {
+      "symbol": "BTC",
+      "n": 4,
+      "brier_decomposition": {
+        "brier_score": 0.26325,
+        "reliability": 0.263033,
+        "resolution": 0.1875,
+        "uncertainty": 0.1875,
+        "n": 4,
+        "base_rate": 0.25,
+        "accuracy": {
+          "point": 0.25,
+          "lower": 0.057901,
+          "upper": 0.64386,
+          "n": 4
+        },
+        "calibration_slope": {
+          "slope": 9.4595,
+          "intercept": -5.2365,
+          "r_squared": 0.8829,
+          "p_value": 0.001064
+        },
+        "sharpness": 0.00185,
+        "check_sum": 0.263033
+      },
+      "karma": {
+        "cumulative_karma": -1.02,
+        "mean_karma": -0.255,
+        "n": 4
+      }
+    },
+    "ETH": {
+      "symbol": "ETH",
+      "n": 3,
+      "brier_decomposition": {
+        "brier_score": 0.2642,
+        "reliability": 0.263133,
+        "resolution": 0.222222,
+        "uncertainty": 0.222222,
+        "n": 3,
+        "base_rate": 0.666667,
+        "accuracy": {
+          "point": 0.666667,
+          "lower": 0.25351,
+          "upper": 0.921743,
+          "n": 3
+        },
+        "calibration_slope": {
+          "slope": -7.2165,
+          "intercept": 4.8041,
+          "r_squared": 0.5052,
+          "p_value": 1.0
+        },
+        "sharpness": 0.002156,
+        "check_sum": 0.263133
+      },
+      "karma": {
+        "cumulative_karma": 0.48,
+        "mean_karma": 0.16,
+        "n": 3
+      }
+    },
+    "LINK": {
+      "symbol": "LINK",
+      "n": 2,
+      "brier_decomposition": {
+        "brier_score": 0.17245,
+        "reliability": 0.172225,
+        "resolution": 0.0,
+        "uncertainty": 0.0,
+        "n": 2,
+        "base_rate": 1.0,
+        "accuracy": {
+          "point": 1.0,
+          "lower": 0.424987,
+          "upper": 1,
+          "n": 2
+        },
+        "calibration_slope": {
+          "slope": 0.0,
+          "intercept": 0.0,
+          "r_squared": 0.0,
+          "p_value": 1.0
+        },
+        "sharpness": 0.000225,
+        "check_sum": 0.172225
+      },
+      "karma": {
+        "cumulative_karma": 1.17,
+        "mean_karma": 0.585,
+        "n": 2
+      }
+    },
+    "SOL": {
+      "symbol": "SOL",
+      "n": 3,
+      "brier_decomposition": {
+        "brier_score": 0.2739,
+        "reliability": 0.273883,
+        "resolution": 0.222222,
+        "uncertainty": 0.222222,
+        "n": 3,
+        "base_rate": 0.333333,
+        "accuracy": {
+          "point": 0.333333,
+          "lower": 0.078257,
+          "upper": 0.74649,
+          "n": 3
+        },
+        "calibration_slope": {
+          "slope": -21.4286,
+          "intercept": 11.2619,
+          "r_squared": 0.9643,
+          "p_value": 0.0001
+        },
+        "sharpness": 0.000467,
+        "check_sum": 0.273883
+      },
+      "karma": {
+        "cumulative_karma": -0.57,
+        "mean_karma": -0.19,
+        "n": 3
+      }
+    }
+  },
+  "karma": {
+    "cumulative_karma": 0.06,
+    "mean_karma": 0.005,
+    "predicted_karma": 0.0737,
+    "realized_karma": 0.005,
+    "prediction_error": -0.0687,
+    "n": 12
+  },
+  "confidence_weighted_accuracy": {
+    "cw_accuracy": 0.504451,
+    "binary_accuracy": 0.5,
+    "delta": 0.004451
+  },
+  "reputation": {
+    "composite_score": 0.3649,
+    "grade": "D",
+    "components": {
+      "calibration_quality": {
+        "score": 0.8614,
+        "weight": 0.2,
+        "input": 0.034646,
+        "formula": "max(0, 1 - reliability * 4)"
+      },
+      "binary_accuracy": {
+        "score": 0,
+        "weight": 0.15,
+        "input": 0.5,
+        "formula": "max(0, min(1, (accuracy - 0.50) / 0.20))"
+      },
+      "confidence_weighted_accuracy": {
+        "score": 0.0223,
+        "weight": 0.2,
+        "input": 0.504451,
+        "formula": "max(0, min(1, (cw_accuracy - 0.50) / 0.20))"
+      },
+      "abstention_discipline": {
+        "score": 0.0833,
+        "weight": 0.1,
+        "input": {
+          "withhold_count": 1,
+          "total": 12
+        },
+        "formula": "withhold_count / total_signals"
+      },
+      "confidence_sharpness": {
+        "score": 0.0443,
+        "weight": 0.1,
+        "input": 0.002214,
+        "formula": "max(0, min(1, sharpness / 0.05))"
+      },
+      "karma_validation": {
+        "score": 0.2543,
+        "weight": 0.1,
+        "input": {
+          "predicted": 0.0737,
+          "realized": 0.005
+        },
+        "formula": "min(realized/predicted, predicted/realized) * 0.8 + 0.2"
+      },
+      "calibration_monotonicity": {
+        "score": 1.0,
+        "weight": 0.15,
+        "input": true,
+        "formula": "1.0 if accuracy increases with confidence bracket else 0.0"
+      }
+    },
+    "formula_version": "2.0.0"
+  },
+  "protocol_version": "1.0.0",
+  "limitations": [
+    {
+      "id": "SMALL_SAMPLE",
+      "description": "Only 12 resolved signals. CIs are wide and estimates unstable.",
+      "bias_direction": "UNDERSTATED",
+      "bias_magnitude": "All point estimates have high variance"
+    }
+  ],
+  "resolved_signals": [
+    {
+      "signal_id": "pfs-btc-20260319-0000",
+      "symbol": "BTC",
+      "direction": "bullish",
+      "confidence": 0.58,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T00:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-20T00:00:00+00:00",
+      "entry_price": 84250.5,
+      "exit_price": 84150.3,
+      "pct_change": -0.001189,
+      "actual_direction": "bearish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.3364,
+      "karma": -0.58
+    },
+    {
+      "signal_id": "pfs-btc-20260319-0600",
+      "symbol": "BTC",
+      "direction": "bullish",
+      "confidence": 0.55,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T06:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-20T06:00:00+00:00",
+      "entry_price": 84410.2,
+      "exit_price": 84290.0,
+      "pct_change": -0.001424,
+      "actual_direction": "bearish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.3025,
+      "karma": -0.55
+    },
+    {
+      "signal_id": "pfs-eth-20260319-0000",
+      "symbol": "ETH",
+      "direction": "bearish",
+      "confidence": 0.62,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T00:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-20T00:00:00+00:00",
+      "entry_price": 1985.4,
+      "exit_price": 1995.8,
+      "pct_change": 0.005238,
+      "actual_direction": "bullish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.3844,
+      "karma": -0.62
+    },
+    {
+      "signal_id": "pfs-eth-20260319-1200",
+      "symbol": "ETH",
+      "direction": "bullish",
+      "confidence": 0.51,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T12:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-20T12:00:00+00:00",
+      "entry_price": 1978.5,
+      "exit_price": 2012.3,
+      "pct_change": 0.017084,
+      "actual_direction": "bullish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.2401,
+      "karma": 0.51
+    },
+    {
+      "signal_id": "pfs-sol-20260319-0000",
+      "symbol": "SOL",
+      "direction": "bearish",
+      "confidence": 0.53,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T00:00:00Z",
+      "action": "INVERT",
+      "resolved": true,
+      "window_end": "2026-03-20T00:00:00+00:00",
+      "entry_price": 135.2,
+      "exit_price": 136.4,
+      "pct_change": 0.008876,
+      "actual_direction": "bullish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.2809,
+      "karma": -0.53
+    },
+    {
+      "signal_id": "pfs-sol-20260319-1800",
+      "symbol": "SOL",
+      "direction": "bullish",
+      "confidence": 0.48,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T18:00:00Z",
+      "action": "WITHHOLD",
+      "resolved": true,
+      "window_end": "2026-03-20T18:00:00+00:00",
+      "entry_price": 135.1,
+      "exit_price": 136.9,
+      "pct_change": 0.013323,
+      "actual_direction": "bullish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.2704,
+      "karma": 0.48
+    },
+    {
+      "signal_id": "pfs-link-20260319-0000",
+      "symbol": "LINK",
+      "direction": "bullish",
+      "confidence": 0.6,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-19T00:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-20T00:00:00+00:00",
+      "entry_price": 15.2,
+      "exit_price": 15.35,
+      "pct_change": 0.009868,
+      "actual_direction": "bullish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.16,
+      "karma": 0.6
+    },
+    {
+      "signal_id": "pfs-link-20260320-0000",
+      "symbol": "LINK",
+      "direction": "bearish",
+      "confidence": 0.57,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-20T00:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-21T00:00:00+00:00",
+      "entry_price": 15.35,
+      "exit_price": 15.1,
+      "pct_change": -0.016287,
+      "actual_direction": "bearish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.1849,
+      "karma": 0.57
+    },
+    {
+      "signal_id": "pfs-btc-20260320-0000",
+      "symbol": "BTC",
+      "direction": "bearish",
+      "confidence": 0.54,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-20T00:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-21T00:00:00+00:00",
+      "entry_price": 84150.3,
+      "exit_price": 84900.1,
+      "pct_change": 0.00891,
+      "actual_direction": "bullish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.2916,
+      "karma": -0.54
+    },
+    {
+      "signal_id": "pfs-eth-20260320-0600",
+      "symbol": "ETH",
+      "direction": "bullish",
+      "confidence": 0.59,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-20T06:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-21T06:00:00+00:00",
+      "entry_price": 2005.4,
+      "exit_price": 2025.1,
+      "pct_change": 0.009823,
+      "actual_direction": "bullish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.1681,
+      "karma": 0.59
+    },
+    {
+      "signal_id": "pfs-btc-20260320-1200",
+      "symbol": "BTC",
+      "direction": "bullish",
+      "confidence": 0.65,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-20T12:00:00Z",
+      "action": "EXECUTE",
+      "resolved": true,
+      "window_end": "2026-03-21T12:00:00+00:00",
+      "entry_price": 84530.5,
+      "exit_price": 85010.3,
+      "pct_change": 0.005676,
+      "actual_direction": "bullish",
+      "direction_correct": true,
+      "outcome": 1.0,
+      "brier_score": 0.1225,
+      "karma": 0.65
+    },
+    {
+      "signal_id": "pfs-sol-20260320-1200",
+      "symbol": "SOL",
+      "direction": "bearish",
+      "confidence": 0.52,
+      "horizon_hours": 24,
+      "timestamp": "2026-03-20T12:00:00Z",
+      "action": "INVERT",
+      "resolved": true,
+      "window_end": "2026-03-21T12:00:00+00:00",
+      "entry_price": 137.2,
+      "exit_price": 138.1,
+      "pct_change": 0.00656,
+      "actual_direction": "bullish",
+      "direction_correct": false,
+      "outcome": 0.0,
+      "brier_score": 0.2704,
+      "karma": -0.52
+    }
+  ]
+}

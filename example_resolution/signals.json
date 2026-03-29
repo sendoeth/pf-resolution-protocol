@@ -1,0 +1,136 @@
+[
+  {
+    "signal_id": "pfs-btc-20260319-0000",
+    "symbol": "BTC",
+    "direction": "bullish",
+    "confidence": 0.58,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T00:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-btc-20260319-0600",
+    "symbol": "BTC",
+    "direction": "bullish",
+    "confidence": 0.55,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T06:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-eth-20260319-0000",
+    "symbol": "ETH",
+    "direction": "bearish",
+    "confidence": 0.62,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T00:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-eth-20260319-1200",
+    "symbol": "ETH",
+    "direction": "bullish",
+    "confidence": 0.51,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T12:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-sol-20260319-0000",
+    "symbol": "SOL",
+    "direction": "bearish",
+    "confidence": 0.53,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T00:00:00Z",
+    "action": "INVERT",
+    "regime_context": "NEUTRAL",
+    "weak_symbol_metadata": {
+      "weakness_score": 0.6979,
+      "severity": "SEVERE",
+      "inversion_justified": true,
+      "z_score": 3.89,
+      "p_value": 0.0001
+    }
+  },
+  {
+    "signal_id": "pfs-sol-20260319-1800",
+    "symbol": "SOL",
+    "direction": "bullish",
+    "confidence": 0.48,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T18:00:00Z",
+    "action": "WITHHOLD",
+    "regime_context": "SYSTEMIC"
+  },
+  {
+    "signal_id": "pfs-link-20260319-0000",
+    "symbol": "LINK",
+    "direction": "bullish",
+    "confidence": 0.60,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-19T00:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-link-20260320-0000",
+    "symbol": "LINK",
+    "direction": "bearish",
+    "confidence": 0.57,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-20T00:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-btc-20260320-0000",
+    "symbol": "BTC",
+    "direction": "bearish",
+    "confidence": 0.54,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-20T00:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-eth-20260320-0600",
+    "symbol": "ETH",
+    "direction": "bullish",
+    "confidence": 0.59,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-20T06:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "NEUTRAL"
+  },
+  {
+    "signal_id": "pfs-btc-20260320-1200",
+    "symbol": "BTC",
+    "direction": "bullish",
+    "confidence": 0.65,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-20T12:00:00Z",
+    "action": "EXECUTE",
+    "regime_context": "CRYPTO_LEADS"
+  },
+  {
+    "signal_id": "pfs-sol-20260320-1200",
+    "symbol": "SOL",
+    "direction": "bearish",
+    "confidence": 0.52,
+    "horizon_hours": 24,
+    "timestamp": "2026-03-20T12:00:00Z",
+    "action": "INVERT",
+    "regime_context": "NEUTRAL",
+    "weak_symbol_metadata": {
+      "weakness_score": 0.6979,
+      "severity": "SEVERE",
+      "inversion_justified": true,
+      "z_score": 3.89,
+      "p_value": 0.0001
+    }
+  }
+]

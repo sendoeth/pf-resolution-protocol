@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postfiat.org/schemas/resolution-protocol/v1.0.0",
+  "title": "Post Fiat Signal Resolution Protocol",
+  "description": "Canonical scoring contract for the Post Fiat network. Defines how signals emitted under producer_signal_schema.json are resolved against realized price outcomes, decomposed into calibration components, and aggregated into machine-readable resolution reports. Companion to https://github.com/sendoeth/pf-signal-schema.",
+
+  "$defs": {
+
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version string (MAJOR.MINOR.PATCH)."
+    },
+
+    "iso_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with timezone."
+    },
+
+    "wilson_ci": {
+      "type": "object",
+      "description": "Wilson score confidence interval for a binomial proportion. Corrects small-sample bias vs naive p +/- z*sqrt(p(1-p)/n). Formula: center = (p_hat + z^2/(2n)) / (1 + z^2/n), margin = (z / (1 + z^2/n)) * sqrt(p_hat*(1-p_hat)/n + z^2/(4n^2)). Default z=1.645 for 90% CI.",
+      "required": ["point", "lower", "upper", "n"],
+      "properties": {
+        "point": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Point estimate: successes / trials."
+        },
+        "lower": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Lower bound of Wilson CI."
+        },
+        "upper": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Upper bound of Wilson CI."
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of trials."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "brier_decomposition": {
+      "type": "object",
+      "description": "Murphy-Winkler decomposition of the Brier score into reliability, resolution, and uncertainty. Identity: brier_score = reliability - resolution + uncertainty. Reliability measures calibration error (lower = better calibrated). Resolution measures discrimination power (higher = better at separating outcomes). Uncertainty is the base rate entropy (fixed for dataset).",
+      "required": ["brier_score", "reliability", "resolution", "uncertainty", "n"],
+      "properties": {
+        "brier_score": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Mean squared error of probabilistic forecasts: (1/n) * sum((forecast_i - outcome_i)^2). 0 = perfect, 0.25 = coin-flip baseline for balanced outcomes, 1.0 = maximally wrong."
+        },
+        "reliability": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Calibration error: (1/n) * sum_k(n_k * (f_k - o_k)^2) where f_k = mean forecast in bin k, o_k = observed frequency in bin k. 0 = perfectly calibrated. Computed over 10 equally-spaced bins by default."
+        },
+        "resolution": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Discrimination power: (1/n) * sum_k(n_k * (o_k - base_rate)^2). Higher = better ability to distinguish outcomes. 0 = no discrimination (all bins have same hit rate)."
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.25,
+          "description": "Base rate entropy: base_rate * (1 - base_rate). Fixed for dataset. Maximum 0.25 at 50% base rate."
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of resolved signals in this decomposition."
+        },
+        "base_rate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Overall observed frequency of correct predictions."
+        },
+        "accuracy": {
+          "$ref": "#/$defs/wilson_ci",
+          "description": "Binary accuracy (hit rate) with Wilson CI."
+        },
+        "calibration_slope": {
+          "$ref": "#/$defs/calibration_slope",
+          "description": "Linear regression of outcome on forecast."
+        },
+        "sharpness": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Variance of forecast probabilities. 0 = all same confidence (no information), higher = more differentiated forecasts."
+        },
+        "check_sum": {
+          "type": "number",
+          "description": "Verification: reliability - resolution + uncertainty. Should equal brier_score within floating-point tolerance."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "calibration_slope": {
+      "type": "object",
+      "description": "Linear regression of binary outcome on forecast probability. Perfect calibration: slope=1.0, intercept=0.0. slope<1 = overconfident, slope>1 = underconfident.",
+      "properties": {
+        "slope": {
+          "type": "number",
+          "description": "Regression slope. 1.0 = perfectly calibrated."
+        },
+        "intercept": {
+          "type": "number",
+          "description": "Regression intercept. 0.0 = no systematic bias."
+        },
+        "r_squared": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Coefficient of determination."
+        },
+        "p_value": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Significance of the regression relationship."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "karma_summary": {
+      "type": "object",
+      "description": "Karma quantifies confidence-weighted accuracy. Per-signal karma: confidence * (2 * outcome - 1). Correct prediction: +confidence. Wrong prediction: -confidence. This rewards high-confidence correct calls and penalizes high-confidence wrong calls more than low-confidence ones.",
+      "required": ["cumulative_karma", "mean_karma", "n"],
+      "properties": {
+        "cumulative_karma": {
+          "type": "number",
+          "description": "Sum of per-signal karma across all resolved signals."
+        },
+        "mean_karma": {
+          "type": "number",
+          "description": "Mean karma per signal: cumulative_karma / n."
+        },
+        "predicted_karma": {
+          "type": "number",
+          "description": "Expected karma assuming perfect calibration: (1/n) * sum(conf_i * (2*conf_i - 1)). If calibration is good, predicted ~= realized."
+        },
+        "realized_karma": {
+          "type": "number",
+          "description": "Actual karma: (1/n) * sum(conf_i * (2*outcome_i - 1))."
+        },
+        "prediction_error": {
+          "type": "number",
+          "description": "realized_karma - predicted_karma. Positive = outperformed expectations."
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of resolved signals."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "resolved_signal": {
+      "type": "object",
+      "description": "A single signal resolved against realized price data. Contains the original signal fields plus resolution outcome.",
+      "required": ["signal_id", "symbol", "direction", "confidence", "horizon_hours",
+                    "timestamp", "resolved", "outcome", "brier_score", "karma"],
+      "properties": {
+        "signal_id": {
+          "type": "string",
+          "description": "Original signal ID from emission."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Ticker symbol."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["bullish", "bearish"],
+          "description": "Predicted direction."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Emitted confidence (0-1)."
+        },
+        "horizon_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Attribution window in hours."
+        },
+        "timestamp": {
+          "$ref": "#/$defs/iso_timestamp",
+          "description": "Signal emission time."
+        },
+        "window_end": {
+          "$ref": "#/$defs/iso_timestamp",
+          "description": "Attribution window close: timestamp + horizon_hours."
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether price data was available to resolve this signal."
+        },
+        "entry_price": {
+          "type": "number",
+          "description": "Price at signal emission time."
+        },
+        "exit_price": {
+          "type": "number",
+          "description": "Price at window close."
+        },
+        "pct_change": {
+          "type": "number",
+          "description": "Percentage price change: (exit - entry) / entry."
+        },
+        "actual_direction": {
+          "type": "string",
+          "enum": ["bullish", "bearish"],
+          "description": "Realized direction: bullish if pct_change >= 0, bearish otherwise."
+        },
+        "direction_correct": {
+          "type": "boolean",
+          "description": "Whether predicted direction matched actual direction."
+        },
+        "outcome": {
+          "type": "number",
+          "enum": [0.0, 1.0],
+          "description": "Binary outcome: 1.0 if direction correct, 0.0 if wrong."
+        },
+        "brier_score": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Per-signal Brier: (confidence - outcome)^2."
+        },
+        "karma": {
+          "type": "number",
+          "description": "Per-signal karma: confidence * (2 * outcome - 1). Range: [-confidence, +confidence]."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["EXECUTE", "WITHHOLD", "INVERT"],
+          "description": "Routing action from original signal."
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "per_symbol_resolution": {
+      "type": "object",
+      "description": "Resolution metrics aggregated per symbol.",
+      "required": ["symbol", "n", "brier_decomposition", "karma"],
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "brier_decomposition": {
+          "$ref": "#/$defs/brier_decomposition"
+        },
+        "karma": {
+          "$ref": "#/$defs/karma_summary"
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "resolution_report": {
+      "type": "object",
+      "title": "Resolution Report",
+      "description": "Complete resolution report for a set of producer signals scored against realized outcomes. This is the primary output of resolve_signals.py.",
+      "required": ["meta", "signal_summary", "overall", "per_symbol", "karma", "protocol_version"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "description": "Report metadata.",
+          "required": ["producer_id", "generated_at", "protocol_version", "signal_schema_version"],
+          "properties": {
+            "producer_id": {
+              "type": "string",
+              "description": "Producer being evaluated."
+            },
+            "generated_at": {
+              "$ref": "#/$defs/iso_timestamp"
+            },
+            "protocol_version": {
+              "$ref": "#/$defs/semver",
+              "description": "Version of this resolution protocol."
+            },
+            "signal_schema_version": {
+              "$ref": "#/$defs/semver",
+              "description": "Version of pf-signal-schema the signals conform to."
+            },
+            "date_range": {
+              "type": "object",
+              "properties": {
+                "start": { "type": "string" },
+                "end": { "type": "string" }
+              }
+            },
+            "price_source": {
+              "type": "string",
+              "description": "Where price data came from (e.g. 'yahoo_finance_hourly', 'binance_1m')."
+            }
+          },
+          "additionalProperties": false
+        },
+        "signal_summary": {
+          "type": "object",
+          "description": "Signal resolution summary.",
+          "required": ["total_signals", "total_resolved", "total_unresolved", "resolution_rate"],
+          "properties": {
+            "total_signals": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_resolved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_unresolved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resolution_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "total_resolved / total_signals."
+            }
+          },
+          "additionalProperties": false
+        },
+        "overall": {
+          "$ref": "#/$defs/brier_decomposition",
+          "description": "Aggregate Brier decomposition across all resolved signals."
+        },
+        "per_symbol": {
+          "type": "object",
+          "description": "Per-symbol resolution metrics. Keys are symbol tickers.",
+          "additionalProperties": {
+            "$ref": "#/$defs/per_symbol_resolution"
+          }
+        },
+        "karma": {
+          "$ref": "#/$defs/karma_summary",
+          "description": "Aggregate karma metrics."
+        },
+        "confidence_weighted_accuracy": {
+          "type": "object",
+          "description": "Confidence-weighted accuracy: sum(conf_i * correct_i) / sum(conf_i). Rewards producers whose high-confidence signals are more accurate than low-confidence ones.",
+          "properties": {
+            "cw_accuracy": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "binary_accuracy": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "delta": {
+              "type": "number",
+              "description": "cw_accuracy - binary_accuracy. Positive = high-conf signals outperform."
+            }
+          },
+          "additionalProperties": true
+        },
+        "reputation": {
+          "type": "object",
+          "description": "Producer Reputation Score computed from resolution results. See reputation_formula.json for component definitions.",
+          "properties": {
+            "composite_score": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "grade": {
+              "type": "string",
+              "enum": ["A", "B", "C", "D", "F"]
+            },
+            "components": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "formula_version": {
+              "$ref": "#/$defs/semver"
+            }
+          },
+          "additionalProperties": false
+        },
+        "protocol_version": {
+          "$ref": "#/$defs/semver",
+          "description": "Resolution protocol version."
+        },
+        "limitations": {
+          "type": "array",
+          "description": "Structured limitations with bias direction and magnitude.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "description": { "type": "string" },
+              "bias_direction": {
+                "type": "string",
+                "enum": ["OVERSTATED", "UNDERSTATED", "INDETERMINATE", "NONE"]
+              },
+              "bias_magnitude": { "type": "string" }
+            }
+          }
+        },
+        "resolved_signals": {
+          "type": "array",
+          "description": "Optional: full list of individually resolved signals.",
+          "items": {
+            "$ref": "#/$defs/resolved_signal"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "$ref": "#/$defs/resolution_report"
+}
